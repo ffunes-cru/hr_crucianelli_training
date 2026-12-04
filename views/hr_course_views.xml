@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_course_form_view" model="ir.ui.view">
+        <field name="name">hr.course.form.hr_crucianelli_training</field>
+        <field name="model">hr.course</field>
+        <field name="inherit_id" ref="hr_course.hr_course_form_view"/>
+        <field name="arch" type="xml">
+            <field name="category_id" position="before">
+                <field name="code" placeholder="C12"/>
+            </field>
+            <field name="category_id" position="after">
+                <field name="modality"/>
+                <field name="duration_hours" widget="float_time"/>
+                <field name="department_ids" widget="many2many_tags" options="{'no_create': True}"
+                       placeholder="Todos los sectores"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="hr_course_tree_view" model="ir.ui.view">
+        <field name="name">hr.course.list.hr_crucianelli_training</field>
+        <field name="model">hr.course</field>
+        <field name="inherit_id" ref="hr_course.hr_course_tree_view"/>
+        <field name="arch" type="xml">
+            <field name="name" position="before">
+                <field name="code"/>
+            </field>
+            <field name="category_id" position="after">
+                <field name="modality"/>
+                <field name="duration_hours" widget="float_time" optional="show"/>
+                <field name="department_ids" widget="many2many_tags" optional="show"/>
+            </field>
+            <field name="content" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="objective" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+        </field>
+    </record>
+
+    <record id="hr_course_search_view" model="ir.ui.view">
+        <field name="name">hr.course.search.hr_crucianelli_training</field>
+        <field name="model">hr.course</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Curso" filter_domain="['|', ('code', 'ilike', self), ('name', 'ilike', self)]"/>
+                <field name="category_id"/>
+                <field name="department_ids"/>
+                <filter name="in_person" string="Presencial" domain="[('modality', '=', 'in_person')]"/>
+                <filter name="live_online" string="Virtual sincrónica" domain="[('modality', '=', 'live_online')]"/>
+                <filter name="self_paced" string="Virtual autogestionada" domain="[('modality', '=', 'self_paced')]"/>
+                <group>
+                    <filter name="group_category" string="Categoría" context="{'group_by': 'category_id'}"/>
+                    <filter name="group_modality" string="Modalidad" context="{'group_by': 'modality'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+</odoo>

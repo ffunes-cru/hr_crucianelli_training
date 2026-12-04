@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- hr_course deja los botones y las notas de una edición solo a Empleados: Administrador. Se suma el
+         Coordinador de Capacitación. -->
+    <record id="hr_course_schedule_form_view" model="ir.ui.view">
+        <field name="name">hr.course.schedule.form.hr_crucianelli_training</field>
+        <field name="model">hr.course.schedule</field>
+        <field name="inherit_id" ref="hr_course.hr_course_schedule_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='draft2waiting']" position="attributes">
+                <attribute name="groups">hr.group_hr_manager,hr_crucianelli_training.group_training_coordinator</attribute>
+            </xpath>
+            <xpath expr="//button[@name='waiting2inprogress']" position="attributes">
+                <attribute name="groups">hr.group_hr_manager,hr_crucianelli_training.group_training_coordinator</attribute>
+            </xpath>
+            <xpath expr="//button[@name='inprogress2validation']" position="attributes">
+                <attribute name="groups">hr.group_hr_manager,hr_crucianelli_training.group_training_coordinator</attribute>
+            </xpath>
+            <xpath expr="//button[@name='validation2complete']" position="attributes">
+                <attribute name="groups">hr.group_hr_manager,hr_crucianelli_training.group_training_coordinator</attribute>
+            </xpath>
+            <xpath expr="//button[@name='cancel_course']" position="attributes">
+                <attribute name="groups">hr.group_hr_manager,hr_crucianelli_training.group_training_coordinator</attribute>
+            </xpath>
+            <xpath expr="//button[@name='back2draft']" position="attributes">
+                <attribute name="groups">hr.group_hr_manager,hr_crucianelli_training.group_training_coordinator</attribute>
+            </xpath>
+            <xpath expr="//button[@name='all_passed']" position="attributes">
+                <attribute name="groups">hr.group_hr_manager,hr_crucianelli_training.group_training_coordinator</attribute>
+            </xpath>
+            <xpath expr="//page[@name='note']" position="attributes">
+                <attribute name="groups">hr.group_hr_manager,hr_crucianelli_training.group_training_coordinator</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

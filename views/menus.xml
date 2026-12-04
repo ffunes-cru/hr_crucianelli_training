@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Mi formación: cada persona ve sus cursos y resultados (la regla de hr_course la limita a los propios) -->
+    <record id="hr_course_attendee_my_action" model="ir.actions.act_window">
+        <field name="name">Mi formación</field>
+        <field name="res_model">hr.course.attendee</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="hr_course.hr_course_attendee_tree_employee_view"/>
+        <field name="domain">[('employee_id.user_id', '=', uid)]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Todavía no tenés cursos registrados</p>
+        </field>
+    </record>
+
+    <!-- Menús de hr_course: se suma el Coordinador; el menú raíz lo ve todo usuario interno por Mi formación -->
+    <record id="hr_course.menu_hr_course" model="ir.ui.menu">
+        <field name="group_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="hr_course.menu_hr_course_courses" model="ir.ui.menu">
+        <field name="group_ids" eval="[(4, ref('group_training_coordinator'))]"/>
+    </record>
+    <record id="hr_course.menu_hr_course_schedule" model="ir.ui.menu">
+        <field name="group_ids" eval="[(4, ref('group_training_coordinator'))]"/>
+    </record>
+
+    <menuitem id="menu_hr_course_my" name="Mi formación" parent="hr_course.menu_hr_course" sequence="5"
+              action="hr_course_attendee_my_action" groups="base.group_user"/>
+    <menuitem id="menu_hr_course_category" name="Categorías de cursos" parent="hr_course.menu_hr_course" sequence="95"
+              action="hr_course.open_view_course_category_form"
+              groups="hr.group_hr_manager,group_training_coordinator"/>
+</odoo>

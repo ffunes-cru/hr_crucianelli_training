@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Privilegio propio: una persona puede ser a la vez Responsable de sector (privilegio Gestión de Personas)
+         y Coordinador de Capacitación. -->
+    <record id="res_groups_privilege_capacitaciones" model="res.groups.privilege">
+        <field name="name">Capacitaciones</field>
+        <field name="sequence">11</field>
+        <field name="category_id" ref="base.module_category_human_resources"/>
+    </record>
+
+    <record id="group_training_coordinator" model="res.groups">
+        <field name="name">Coordinador de Capacitación</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="res_groups_privilege_capacitaciones"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Gestiona los cursos, sus ediciones y los resultados de todos los participantes. De las
+            personas ve lo mismo que cualquier usuario interno: nombre y puesto.</field>
+    </record>
+
+    <!-- hr_course ya limita a cada usuario interno a sus propios cursos y deja ver todo a Empleados: Administrador.
+         Las reglas de grupo se suman: acá se agregan el Coordinador y RR. HH. (todo) y el Responsable de sector
+         (la gente de sus sectores autorizados, principales o adicionales). -->
+    <data noupdate="1">
+        <record id="hr_course_schedule_coordinator_rule" model="ir.rule">
+            <field name="name">Ediciones de cursos: el Coordinador y RR. HH. ven todas</field>
+            <field name="model_id" ref="hr_course.model_hr_course_schedule"/>
+            <field name="groups" eval="[(4, ref('group_training_coordinator')), (4, ref('hr.group_hr_user'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+        <record id="hr_course_attendee_coordinator_rule" model="ir.rule">
+            <field name="name">Participantes: el Coordinador y RR. HH. ven todos</field>
+            <field name="model_id" ref="hr_course.model_hr_course_attendee"/>
+            <field name="groups" eval="[(4, ref('group_training_coordinator')), (4, ref('hr.group_hr_user'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <record id="hr_course_schedule_sector_rule" model="ir.rule">
+            <field name="name">Ediciones de cursos: las de la gente de los sectores autorizados</field>
+            <field name="model_id" ref="hr_course.model_hr_course_schedule"/>
+            <field name="groups" eval="[(4, ref('hr_crucianelli.group_sector_manager'))]"/>
+            <field name="domain_force">['|',
+                ('attendant_ids.department_id', 'child_of', user.hr_sector_ids.ids),
+                ('attendant_ids.additional_department_ids', 'child_of', user.hr_sector_ids.ids)]</field>
+        </record>
+        <record id="hr_course_attendee_sector_rule" model="ir.rule">
+            <field name="name">Participantes: la gente de los sectores autorizados</field>
+            <field name="model_id" ref="hr_course.model_hr_course_attendee"/>
+            <field name="groups" eval="[(4, ref('hr_crucianelli.group_sector_manager'))]"/>
+            <field name="domain_force">['|',
+                ('employee_id.department_id', 'child_of', user.hr_sector_ids.ids),
+                ('employee_id.additional_department_ids', 'child_of', user.hr_sector_ids.ids)]</field>
+        </record>
+    </data>
+</odoo>

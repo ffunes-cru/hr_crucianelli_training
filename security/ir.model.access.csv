@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_hr_course_coordinator,hr.course coordinador,hr_course.model_hr_course,group_training_coordinator,1,1,1,1
+access_hr_course_schedule_coordinator,hr.course.schedule coordinador,hr_course.model_hr_course_schedule,group_training_coordinator,1,1,1,1
+access_hr_course_attendee_coordinator,hr.course.attendee coordinador,hr_course.model_hr_course_attendee,group_training_coordinator,1,1,1,1
+access_hr_course_category_coordinator,hr.course.category coordinador,hr_course.model_hr_course_category,group_training_coordinator,1,1,1,1
