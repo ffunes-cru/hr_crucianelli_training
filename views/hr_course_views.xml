@@ -13,6 +13,14 @@
                 <field name="duration_hours" widget="float_time"/>
                 <field name="department_ids" widget="many2many_tags" options="{'no_create': True}"
                        placeholder="Todos los sectores"/>
+                <label for="effectiveness_exam" string="Medición de la eficacia"/>
+                <div class="d-flex flex-wrap gap-3">
+                    <span><field name="effectiveness_exam"/> <label for="effectiveness_exam"/></span>
+                    <span><field name="effectiveness_on_the_job"/> <label for="effectiveness_on_the_job"/></span>
+                    <span><field name="effectiveness_indicators"/> <label for="effectiveness_indicators"/></span>
+                </div>
+                <field name="effectiveness_days"
+                       invisible="not effectiveness_exam and not effectiveness_on_the_job and not effectiveness_indicators"/>
             </field>
         </field>
     </record>

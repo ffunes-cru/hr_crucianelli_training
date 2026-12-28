@@ -3,7 +3,7 @@
 Guía para quien proponga cambios, una persona o una IA. Leela entera antes de armar un pull request (PR).
 
 Este repo es parte del reemplazo de la app de Gestión de Personas por Odoo 19 Community, y corresponde a la fase 4 (capacitaciones).
-Trae los pasos 1 a 3 de la fase 4: datos del curso, permisos, programa anual F09-20 y participantes. El detalle está en el [README](README.md).
+Trae los pasos 1 a 4 de la fase 4: datos del curso, permisos, programa anual F09-20, participantes y eficacia. El detalle está en el [README](README.md).
 
 ## Fases del proyecto
 

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_course_effectiveness_form" model="ir.ui.view">
+        <field name="name">hr.course.effectiveness.form</field>
+        <field name="model">hr.course.effectiveness</field>
+        <field name="arch" type="xml">
+            <form string="Medición de la eficacia" create="false">
+                <sheet>
+                    <div class="alert alert-info" role="status" invisible="not closed">
+                        RR. HH. cerró la evaluación de este curso.
+                    </div>
+                    <group>
+                        <group>
+                            <field name="closed" invisible="1"/>
+                            <field name="can_manage" invisible="1"/>
+                            <field name="schedule_id" readonly="1"/>
+                            <field name="kind" readonly="not can_manage or closed"/>
+                            <field name="evaluator_id" options="{'no_create': True}"
+                                   readonly="not can_manage or closed"/>
+                            <field name="due_date" readonly="not can_manage or closed"/>
+                        </group>
+                        <group>
+                            <field name="result" widget="radio" readonly="closed"/>
+                            <field name="approval_pct" readonly="closed"/>
+                            <field name="date" readonly="closed" invisible="result == 'pending'"/>
+                            <field name="recorded_by" invisible="not recorded_by"/>
+                        </group>
+                    </group>
+                    <field name="comment" readonly="closed" placeholder="Qué se observó en el puesto o en el examen"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="hr_course_effectiveness_list" model="ir.ui.view">
+        <field name="name">hr.course.effectiveness.list</field>
+        <field name="model">hr.course.effectiveness</field>
+        <field name="arch" type="xml">
+            <list create="false">
+                <field name="schedule_id"/>
+                <field name="kind"/>
+                <field name="evaluator_id"/>
+                <field name="due_date" widget="remaining_days"/>
+                <field name="approval_pct" optional="show"/>
+                <field name="result" widget="badge" decoration-success="result == 'effective'"
+                       decoration-warning="result == 'partial'" decoration-danger="result == 'not_effective'"/>
+            </list>
+        </field>
+    </record>
+    <record id="hr_course_effectiveness_search" model="ir.ui.view">
+        <field name="name">hr.course.effectiveness.search</field>
+        <field name="model">hr.course.effectiveness</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="schedule_id"/>
+                <field name="evaluator_id"/>
+                <filter name="pending" string="Pendientes" domain="[('result', '=', 'pending')]"/>
+                <group>
+                    <filter name="group_evaluator" string="Quién mide" context="{'group_by': 'evaluator_id'}"/>
+                    <filter name="group_kind" string="Método" context="{'group_by': 'kind'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="hr_course_effectiveness_action" model="ir.actions.act_window">
+        <field name="name">Eficacia por medir</field>
+        <field name="res_model">hr.course.effectiveness</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_pending': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No hay mediciones pendientes</p>
+            <p>Aparecen cuando se completa un curso que mide su eficacia.</p>
+        </field>
+    </record>
+</odoo>

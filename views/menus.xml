@@ -21,6 +21,10 @@
               action="hr_course_attendee_f0920_action"
               groups="hr.group_hr_user,group_training_coordinator,hr_crucianelli.group_sector_manager"/>
 
+    <menuitem id="menu_hr_course_effectiveness" name="Eficacia por medir" parent="hr_course.menu_hr_course"
+              sequence="20" action="hr_course_effectiveness_action"
+              groups="hr.group_hr_user,group_training_coordinator,hr_crucianelli.group_sector_manager"/>
+
     <!-- Menús de hr_course: se suma el Coordinador; el menú raíz lo ve todo usuario interno por Mi formación -->
     <record id="hr_course.menu_hr_course" model="ir.ui.menu">
         <field name="group_ids" eval="[(4, ref('base.group_user'))]"/>

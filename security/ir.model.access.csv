@@ -9,3 +9,6 @@ access_hr_training_program_manager,hr.training.program administrador,model_hr_tr
 access_hr_course_reschedule_user,hr.course.reschedule usuario,model_hr_course_reschedule,base.group_user,1,0,0,0
 access_hr_course_reschedule_wizard_coordinator,hr.course.reschedule.wizard coordinador,model_hr_course_reschedule_wizard,group_training_coordinator,1,1,1,1
 access_hr_course_reschedule_wizard_manager,hr.course.reschedule.wizard administrador,model_hr_course_reschedule_wizard,hr.group_hr_manager,1,1,1,1
+access_hr_course_effectiveness_user,hr.course.effectiveness usuario,model_hr_course_effectiveness,base.group_user,1,1,0,0
+access_hr_course_effectiveness_coordinator,hr.course.effectiveness coordinador,model_hr_course_effectiveness,group_training_coordinator,1,1,1,1
+access_hr_course_effectiveness_hr,hr.course.effectiveness rrhh,model_hr_course_effectiveness,hr.group_hr_user,1,1,1,1

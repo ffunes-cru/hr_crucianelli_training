@@ -1,9 +1,8 @@
 """@file
 Curso del programa de capacitación (`hr.course`, del módulo `hr_course` de OCA) con los datos del F09-20 que
-identifican al curso: código, modalidad, sectores a los que apunta y duración.
+identifican al curso: código, modalidad, sectores a los que apunta, duración y cómo se mide su eficacia.
 
-Las fechas, los participantes y la eficacia son de cada edición (`hr.course.schedule`) y llegan en los pasos
-siguientes de la fase 4.
+Las fechas, los participantes y el resultado de la eficacia son de cada edición (`hr.course.schedule`).
 """
 from odoo import api, fields, models
 
@@ -12,6 +11,13 @@ MODALITIES = [
     ("in_person", "Presencial"),
     ("live_online", "Virtual sincrónica"),
     ("self_paced", "Virtual autogestionada"),
+]
+
+## Formas de medir la eficacia. Un curso puede combinar varias; sin ninguna, no aplica.
+EFFECTIVENESS_KINDS = [
+    ("exam", "Examen"),
+    ("on_the_job", "En el puesto"),
+    ("indicators", "Indicadores"),
 ]
 
 
@@ -35,9 +41,35 @@ class HrCourse(models.Model):
         help="Horas que lleva el curso. Cada edición puede registrar después las horas reales por persona.",
     )
 
+    effectiveness_exam = fields.Boolean(
+        string="Examen", tracking=True, help="La mide el instructor a partir del resultado del examen.")
+    effectiveness_on_the_job = fields.Boolean(
+        string="En el puesto", tracking=True, help="La mide el responsable del sector.")
+    effectiveness_indicators = fields.Boolean(
+        string="Indicadores", tracking=True, help="La mide el responsable del sector con un indicador.")
+    effectiveness_days = fields.Integer(
+        string="Medir a los (días)", help="Días desde que termina el curso para medir. Cero: apenas se completa.")
+    effectiveness_method = fields.Char(string="Medición de la eficacia", compute="_compute_effectiveness_method")
+
     _code_uniq = models.UniqueIndex("(code) WHERE code IS NOT NULL AND code <> ''", "Ya hay un curso con ese código.")
     _duration_hours_positive = models.Constraint(
         "CHECK(duration_hours >= 0)", "La duración no puede ser negativa.")
+
+    _effectiveness_days_positive = models.Constraint(
+        "CHECK(effectiveness_days >= 0)", "Los días no pueden ser negativos.")
+
+    def _effectiveness_kinds(self):
+        """@return Lista con los métodos de medición elegidos para el curso."""
+        self.ensure_one()
+        return [kind for kind, _label in EFFECTIVENESS_KINDS if self[f"effectiveness_{kind}"]]
+
+    @api.depends("effectiveness_exam", "effectiveness_on_the_job", "effectiveness_indicators")
+    def _compute_effectiveness_method(self):
+        """Métodos en una línea, como en el F09-20; «No aplica» si no se mide."""
+        labels = dict(EFFECTIVENESS_KINDS)
+        for course in self:
+            course.effectiveness_method = ", ".join(
+                labels[kind] for kind in course._effectiveness_kinds()) or self.env._("No aplica")
 
     @api.depends("code", "name")
     def _compute_display_name(self):
