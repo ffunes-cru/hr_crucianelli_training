@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_training_program_form" model="ir.ui.view">
+        <field name="name">hr.training.program.form</field>
+        <field name="model">hr.training.program</field>
+        <field name="arch" type="xml">
+            <form string="Programa anual">
+                <header>
+                    <button name="action_request_approval" type="object" string="Pedir aprobación" class="btn-primary"
+                            invisible="state != 'draft'"
+                            groups="hr.group_hr_manager,hr_crucianelli_training.group_training_coordinator"/>
+                    <button name="action_approve" type="object" string="Aprobar programa" class="btn-primary"
+                            invisible="state != 'to_approve'" groups="hr_crucianelli_training.group_training_approver"/>
+                    <button name="action_approve" type="object" string="Aprobar cursos agregados" class="btn-primary"
+                            invisible="state != 'approved' or not pending_count"
+                            groups="hr_crucianelli_training.group_training_approver"/>
+                    <button name="action_back_to_draft" type="object" string="Volver a preparación"
+                            invisible="state != 'to_approve'"
+                            groups="hr.group_hr_manager,hr_crucianelli_training.group_training_coordinator"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div name="button_box" class="oe_button_box">
+                        <button name="action_open_schedules" type="object" class="oe_stat_button" icon="fa-list">
+                            <field name="schedule_count" widget="statinfo" string="Cursos"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="year"/>
+                        <h1><field name="year" readonly="state == 'approved'"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="approved_by" invisible="not approved_by"/>
+                            <field name="approved_on" invisible="not approved_on"/>
+                        </group>
+                        <group>
+                            <field name="pending_count" invisible="not pending_count"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="schedules" string="Cursos programados">
+                            <field name="schedule_ids">
+                                <list editable="bottom" open_form_view="True" decoration-muted="state == 'cancelled'"
+                                      decoration-warning="not approved_on and state != 'cancelled'">
+                                    <field name="course_id" readonly="approved_on"/>
+                                    <field name="name" optional="hide"/>
+                                    <field name="course_department_ids" widget="many2many_tags" optional="show"/>
+                                    <field name="instructor_ids" widget="many2many_tags" optional="show"/>
+                                    <field name="course_duration" widget="float_time" optional="show"/>
+                                    <field name="planned_date" readonly="approved_on and planned_date"/>
+                                    <field name="start_date" optional="show" readonly="1"/>
+                                    <field name="approved_on" options="{'show_time': false}" optional="show"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="note" string="Observaciones">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="hr_training_program_list" model="ir.ui.view">
+        <field name="name">hr.training.program.list</field>
+        <field name="model">hr.training.program</field>
+        <field name="arch" type="xml">
+            <list string="Programas anuales">
+                <field name="year"/>
+                <field name="schedule_count"/>
+                <field name="pending_count"/>
+                <field name="approved_by"/>
+                <field name="approved_on" options="{'show_time': false}"/>
+                <field name="state" widget="badge" decoration-success="state == 'approved'"
+                       decoration-warning="state == 'to_approve'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="hr_training_program_action" model="ir.actions.act_window">
+        <field name="name">Programa anual (F09-20)</field>
+        <field name="res_model">hr.training.program</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Todavía no hay programas</p>
+            <p>Creá el del año, cargale los cursos previstos y pedí la aprobación de Dirección.</p>
+        </field>
+    </record>
+</odoo>

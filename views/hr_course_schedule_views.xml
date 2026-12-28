@@ -28,9 +28,165 @@
             <xpath expr="//button[@name='all_passed']" position="attributes">
                 <attribute name="groups">hr.group_hr_manager,hr_crucianelli_training.group_training_coordinator</attribute>
             </xpath>
+            <header position="inside">
+                <button name="action_approve" type="object" string="Aprobar curso" class="btn-primary"
+                        invisible="approved_on or state == 'cancelled'"
+                        groups="hr_crucianelli_training.group_training_approver"/>
+                <button name="action_reschedule" type="object" string="Reprogramar"
+                        invisible="not planned_date or state not in ('draft', 'waiting_attendees')"
+                        groups="hr.group_hr_manager,hr_crucianelli_training.group_training_coordinator"/>
+            </header>
+            <sheet position="before">
+                <div class="alert alert-warning mb-0" role="status"
+                     invisible="approved_on or state not in ('draft', 'waiting_attendees')">
+                    Falta la aprobación de Dirección: hasta entonces el curso no puede empezar.
+                </div>
+            </sheet>
+            <!-- Quién autoriza lo reemplaza la aprobación de Dirección, que se registra sola -->
+            <field name="authorized_by" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </field>
+            <field name="course_id" position="attributes">
+                <attribute name="readonly">approved_on</attribute>
+            </field>
+            <field name="course_id" position="after">
+                <field name="program_id" options="{'no_create': True}"/>
+            </field>
+            <field name="start_date" position="before">
+                <field name="planned_date" readonly="approved_on and planned_date"/>
+                <field name="original_date" invisible="not reschedule_ids"/>
+            </field>
+            <field name="start_date" position="attributes">
+                <attribute name="readonly">state in ('completed', 'cancelled')</attribute>
+            </field>
+            <field name="end_date" position="attributes">
+                <attribute name="readonly">state in ('completed', 'cancelled')</attribute>
+            </field>
+            <field name="end_date" position="after">
+                <field name="approved_by" invisible="not approved_on"/>
+                <field name="approved_on" invisible="not approved_on"/>
+            </field>
+            <xpath expr="//field[@name='course_attendee_ids']/.." position="attributes">
+                <attribute name="name">attendees</attribute>
+                <attribute name="string">Asistencia y resultados</attribute>
+                <attribute name="invisible">state in ('draft', 'cancelled')</attribute>
+            </xpath>
+            <field name="course_attendee_ids" position="replace">
+                <field name="course_attendee_ids" readonly="state in ('completed', 'cancelled')">
+                    <list editable="bottom" create="false" delete="false" open_form_view="True"
+                          decoration-success="result == 'passed'"
+                          decoration-danger="result in ('failed', 'absent')">
+                        <field name="legajo" optional="show"/>
+                        <field name="employee_id" readonly="1" force_save="1"/>
+                        <field name="department_id" optional="hide"/>
+                        <field name="confirmation"/>
+                        <field name="attended" column_invisible="parent.state == 'waiting_attendees'"/>
+                        <field name="result" column_invisible="parent.state == 'waiting_attendees'"/>
+                        <field name="score" column_invisible="parent.state == 'waiting_attendees'" optional="show"/>
+                        <field name="hours" widget="float_time" sum="Horas"
+                               column_invisible="parent.state == 'waiting_attendees'"/>
+                        <field name="evidence_count" column_invisible="parent.state == 'waiting_attendees'"/>
+                    </list>
+                </field>
+            </field>
+            <xpath expr="//page[@name='note']" position="before">
+                <page name="evidence" string="Evidencias">
+                    <field name="evidence_ids" widget="many2many_binary" nolabel="1"/>
+                </page>
+                <page name="reschedules" string="Reprogramaciones" invisible="not reschedule_ids">
+                    <field name="reschedule_ids">
+                        <list>
+                            <field name="create_date" string="Cuándo" options="{'show_time': false}"/>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="reason"/>
+                            <field name="user_id"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
             <xpath expr="//page[@name='note']" position="attributes">
                 <attribute name="groups">hr.group_hr_manager,hr_crucianelli_training.group_training_coordinator</attribute>
             </xpath>
+        </field>
+    </record>
+
+    <!-- F09-20: una fila por curso programado. Es la lista que se exporta a Excel para el auditor. -->
+    <record id="hr_course_schedule_f0920_list" model="ir.ui.view">
+        <field name="name">hr.course.schedule.list.f0920</field>
+        <field name="model">hr.course.schedule</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <list string="Programa F09-20" decoration-muted="state == 'cancelled'"
+                  decoration-success="state == 'completed'">
+                <header>
+                    <button name="action_approve" type="object" string="Aprobar"
+                            groups="hr_crucianelli_training.group_training_approver"/>
+                </header>
+                <field name="course_code"/>
+                <field name="course_id" column_invisible="1"/>
+                <field name="name" string="Capacitación"/>
+                <field name="course_objective" optional="show"/>
+                <field name="course_department_ids" widget="many2many_tags" optional="show"/>
+                <field name="instructor_ids" widget="many2many_tags" optional="show"/>
+                <field name="course_duration" widget="float_time" optional="show"/>
+                <field name="original_date" optional="show"/>
+                <field name="planned_date"/>
+                <field name="reschedule_reason" optional="show"/>
+                <field name="start_date"/>
+                <field name="attended_count" optional="show"/>
+                <field name="approved_by" optional="show"/>
+                <field name="approved_on" options="{'show_time': false}" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'completed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="hr_course_schedule_f0920_search" model="ir.ui.view">
+        <field name="name">hr.course.schedule.search.f0920</field>
+        <field name="model">hr.course.schedule</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Curso"
+                       filter_domain="['|', ('name', 'ilike', self), ('course_id', 'ilike', self)]"/>
+                <field name="course_department_ids" string="Sector"/>
+                <field name="instructor_ids"/>
+                <field name="program_id"/>
+                <filter name="to_approve" string="Sin aprobar"
+                        domain="[('approved_on', '=', False), ('state', '!=', 'cancelled')]"/>
+                <separator/>
+                <filter name="open" string="Sin terminar" domain="[('state', 'not in', ('completed', 'cancelled'))]"/>
+                <filter name="completed" string="Completados" domain="[('state', '=', 'completed')]"/>
+                <separator/>
+                <filter name="rescheduled" string="Reprogramados" domain="[('reschedule_ids', '!=', False)]"/>
+                <separator/>
+                <filter name="planned" string="Fecha programada" date="planned_date"/>
+                <group>
+                    <filter name="group_program" string="Programa" context="{'group_by': 'program_id'}"/>
+                    <filter name="group_state" string="Estado" context="{'group_by': 'state'}"/>
+                    <filter name="group_month" string="Mes programado" context="{'group_by': 'planned_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="hr_course_schedule_f0920_action" model="ir.actions.act_window">
+        <field name="name">Cursos del programa (F09-20)</field>
+        <field name="res_model">hr.course.schedule</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="hr_course_schedule_f0920_list"/>
+        <field name="search_view_id" ref="hr_course_schedule_f0920_search"/>
+    </record>
+    <record id="hr_course_schedule_to_approve_action" model="ir.actions.act_window">
+        <field name="name">Cursos por aprobar</field>
+        <field name="res_model">hr.course.schedule</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="hr_course_schedule_f0920_list"/>
+        <field name="search_view_id" ref="hr_course_schedule_f0920_search"/>
+        <field name="domain">[('approved_on', '=', False), ('state', '!=', 'cancelled')]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No hay cursos esperando aprobación</p>
         </field>
     </record>
 </odoo>

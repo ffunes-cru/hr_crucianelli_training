@@ -49,6 +49,7 @@ class TestTraining(TransactionCase):
         cls.edicion = cls.env["hr.course.schedule"].create({
             "name": "Matafuegos marzo", "course_id": cls.curso.id, "cost": 0, "authorized_by": cls.autoriza.id,
             "attendant_ids": [(6, 0, (cls.soldador | cls.inspector | cls.pintor).ids)]})
+        cls.edicion._set_approved(cls.env.user)
         cls.edicion.draft2waiting()
         cls.edicion.waiting2inprogress()
         cls.participantes = cls.edicion.course_attendee_ids
@@ -107,6 +108,7 @@ class TestTraining(TransactionCase):
         edicion = self.env["hr.course.schedule"].with_user(self.coordinador).create({
             "name": "5S abril", "course_id": curso.id, "cost": 0, "authorized_by": self.autoriza.id,
             "attendant_ids": [(6, 0, self.soldador.ids)]})
+        edicion.sudo()._set_approved(self.env.user)
         edicion.draft2waiting()
         edicion.waiting2inprogress()
         edicion.inprogress2validation()

@@ -3,7 +3,7 @@
 Guía para quien proponga cambios, una persona o una IA. Leela entera antes de armar un pull request (PR).
 
 Este repo es parte del reemplazo de la app de Gestión de Personas por Odoo 19 Community, y corresponde a la fase 4 (capacitaciones).
-Trae el paso 1 de 9 de la fase 4: datos del curso, rol Coordinador de Capacitación y permisos. El detalle está en el [README](README.md).
+Trae los pasos 1 a 3 de la fase 4: datos del curso, permisos, programa anual F09-20 y participantes. El detalle está en el [README](README.md).
 
 ## Fases del proyecto
 
@@ -15,7 +15,7 @@ anterior con datos reales.
 | 1. Base y padrón | Legajo, CUIL, sectores, puestos, roles | Hecha, en prueba |
 | 2. Novedades y vacaciones | Novedades, vacaciones LCT, control de fichadas | Hecha, en prueba |
 | 3. Egresos e indicadores | Bajas, rotación, ausentismo | Hecha, en prueba |
-| 4. Capacitaciones | Cursos, programa F09-20, eficacia | Paso 1 de 9 hecho; pausada |
+| 4. Capacitaciones | Cursos, programa F09-20, eficacia | En curso |
 | 5. Desarrollo y polivalencia | Perfiles de puesto, evaluaciones, matriz F09-07 | Sin empezar |
 | 6. Organigramas y cierre | Organigramas con versiones, la app queda de respaldo | Sin empezar |
 
@@ -25,13 +25,14 @@ La nómina va aparte, en los repos `payroll_arg`, con sus propias reglas.
 
 Se aceptan arreglos y mejoras de lo que ya está hecho: errores, pantallas, textos, documentación y tests.
 
-Queda **en espera** todo lo que adelante una fase que no empezó o está pausada (4, 5 y 6), y lo que figura en
+Queda **en espera** todo lo que adelante una fase que no empezó, y lo que figura en
 espera en este archivo. Si tu cambio toca algo de eso, decilo en la descripción del PR. Se revisa igual, pero no
 se mergea hasta que esa fase se defina. No lo mezcles con otro cambio.
 
 En este repo:
 
-- **La fase 4 está pausada** hasta definirla con Calidad y RR. HH. Se aceptan arreglos del paso 1; los pasos 2 a 9 (programa F09-20, participantes, eficacia, eLearning, matriz, indicadores, unión con ISO, histórico) quedan en espera.
+- RR. HH. definió el F09-20 y la eficacia (issue #2). Los demás pasos (eLearning, matriz, indicadores, unión con ISO,
+  histórico) quedan en espera.
 
 ## Datos personales: nunca
 

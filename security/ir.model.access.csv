@@ -3,3 +3,9 @@ access_hr_course_coordinator,hr.course coordinador,hr_course.model_hr_course,gro
 access_hr_course_schedule_coordinator,hr.course.schedule coordinador,hr_course.model_hr_course_schedule,group_training_coordinator,1,1,1,1
 access_hr_course_attendee_coordinator,hr.course.attendee coordinador,hr_course.model_hr_course_attendee,group_training_coordinator,1,1,1,1
 access_hr_course_category_coordinator,hr.course.category coordinador,hr_course.model_hr_course_category,group_training_coordinator,1,1,1,1
+access_hr_training_program_user,hr.training.program usuario,model_hr_training_program,base.group_user,1,0,0,0
+access_hr_training_program_coordinator,hr.training.program coordinador,model_hr_training_program,group_training_coordinator,1,1,1,1
+access_hr_training_program_manager,hr.training.program administrador,model_hr_training_program,hr.group_hr_manager,1,1,1,1
+access_hr_course_reschedule_user,hr.course.reschedule usuario,model_hr_course_reschedule,base.group_user,1,0,0,0
+access_hr_course_reschedule_wizard_coordinator,hr.course.reschedule.wizard coordinador,model_hr_course_reschedule_wizard,group_training_coordinator,1,1,1,1
+access_hr_course_reschedule_wizard_manager,hr.course.reschedule.wizard administrador,model_hr_course_reschedule_wizard,hr.group_hr_manager,1,1,1,1

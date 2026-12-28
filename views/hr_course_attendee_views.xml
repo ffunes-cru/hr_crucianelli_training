@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Participante: la persona contesta la convocatoria; RR. HH. carga el resultado y las evidencias -->
+    <record id="hr_course_attendee_form_view" model="ir.ui.view">
+        <field name="name">hr.course.attendee.form.hr_crucianelli_training</field>
+        <field name="model">hr.course.attendee</field>
+        <field name="inherit_id" ref="hr_course.hr_course_attendee_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form/group[1]" position="before">
+                <header>
+                    <button name="action_confirm" type="object" string="Voy a ir" class="btn-primary"
+                            invisible="not can_answer or confirmation == 'confirmed'"/>
+                    <button name="action_decline" type="object" string="No puedo ir"
+                            invisible="not can_answer or confirmation == 'declined'"/>
+                </header>
+            </xpath>
+            <field name="result" position="before">
+                <field name="confirmation"/>
+                <field name="confirmation_date" invisible="not confirmation_date"/>
+                <field name="attended" readonly="state == 'completed'"/>
+            </field>
+            <field name="result" position="attributes">
+                <attribute name="readonly">state == 'completed'</attribute>
+            </field>
+            <field name="result" position="after">
+                <field name="score" readonly="state == 'completed'"/>
+                <field name="hours" widget="float_time" readonly="state == 'completed'"/>
+                <field name="evidence_ids" widget="many2many_binary"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="hr_course_attendee_tree_employee_view" model="ir.ui.view">
+        <field name="name">hr.course.attendee.list.employee.hr_crucianelli_training</field>
+        <field name="model">hr.course.attendee</field>
+        <field name="inherit_id" ref="hr_course.hr_course_attendee_tree_employee_view"/>
+        <field name="arch" type="xml">
+            <field name="result" position="before">
+                <field name="confirmation"/>
+                <field name="can_answer" column_invisible="1"/>
+                <button name="action_confirm" type="object" string="Voy a ir" icon="fa-check"
+                        invisible="not can_answer or confirmation == 'confirmed'"/>
+                <button name="action_decline" type="object" string="No puedo ir" icon="fa-times"
+                        invisible="not can_answer or confirmation == 'declined'"/>
+            </field>
+            <field name="result" position="after">
+                <field name="score" optional="hide"/>
+                <field name="hours" widget="float_time" optional="show"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- Participantes de todos los cursos: consulta y exportación -->
+    <record id="hr_course_attendee_f0920_list" model="ir.ui.view">
+        <field name="name">hr.course.attendee.list.f0920</field>
+        <field name="model">hr.course.attendee</field>
+        <field name="priority">110</field>
+        <field name="arch" type="xml">
+            <list create="false" delete="false" edit="false" decoration-success="result == 'passed'"
+                  decoration-danger="result in ('failed', 'absent')">
+                <field name="course_id"/>
+                <field name="course_start"/>
+                <field name="legajo"/>
+                <field name="employee_id"/>
+                <field name="department_id" optional="show"/>
+                <field name="confirmation" optional="show"/>
+                <field name="attended"/>
+                <field name="result"/>
+                <field name="score" optional="show"/>
+                <field name="hours" widget="float_time" sum="Horas"/>
+                <field name="evidence_count" optional="show"/>
+                <field name="state" optional="show"/>
+            </list>
+        </field>
+    </record>
+    <record id="hr_course_attendee_f0920_search" model="ir.ui.view">
+        <field name="name">hr.course.attendee.search.f0920</field>
+        <field name="model">hr.course.attendee</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id" string="Persona"/>
+                <field name="course_id"/>
+                <filter name="attended" string="Asistió" domain="[('attended', '=', True)]"/>
+                <filter name="absent" string="Ausente" domain="[('result', '=', 'absent')]"/>
+                <filter name="pending" string="Resultado pendiente" domain="[('result', '=', 'pending')]"/>
+                <group>
+                    <filter name="group_course" string="Curso" context="{'group_by': 'course_id'}"/>
+                    <filter name="group_employee" string="Persona" context="{'group_by': 'employee_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="hr_course_attendee_f0920_action" model="ir.actions.act_window">
+        <field name="name">Participantes</field>
+        <field name="res_model">hr.course.attendee</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="hr_course_attendee_f0920_list"/>
+        <field name="search_view_id" ref="hr_course_attendee_f0920_search"/>
+    </record>
+</odoo>
