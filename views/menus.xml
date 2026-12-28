@@ -12,6 +12,15 @@
         </field>
     </record>
 
+    <menuitem id="menu_hr_training_program" name="Programa anual (F09-20)" parent="hr_course.menu_hr_course"
+              sequence="10" action="hr_training_program_action"
+              groups="hr.group_hr_user,group_training_coordinator,group_training_approver,hr_crucianelli.group_sector_manager"/>
+    <menuitem id="menu_hr_course_schedule_to_approve" name="Cursos por aprobar" parent="hr_course.menu_hr_course"
+              sequence="15" action="hr_course_schedule_to_approve_action" groups="group_training_approver"/>
+    <menuitem id="menu_hr_course_attendee" name="Participantes" parent="hr_course.menu_hr_course" sequence="92"
+              action="hr_course_attendee_f0920_action"
+              groups="hr.group_hr_user,group_training_coordinator,hr_crucianelli.group_sector_manager"/>
+
     <!-- Menús de hr_course: se suma el Coordinador; el menú raíz lo ve todo usuario interno por Mi formación -->
     <record id="hr_course.menu_hr_course" model="ir.ui.menu">
         <field name="group_ids" eval="[(4, ref('base.group_user'))]"/>
