@@ -73,5 +73,60 @@
                 ('employee_id.department_id', 'child_of', user.hr_sector_ids.ids),
                 ('employee_id.additional_department_ids', 'child_of', user.hr_sector_ids.ids)]</field>
         </record>
+
+        <!-- Eficacia: RR. HH. y el Coordinador todas; quien mide, las suyas; el responsable, las de su gente (el
+             examen lo lee, lo carga el instructor) -->
+        <record id="hr_course_effectiveness_all_rule" model="ir.rule">
+            <field name="name">Eficacia: el Coordinador y RR. HH. todas</field>
+            <field name="model_id" ref="model_hr_course_effectiveness"/>
+            <field name="groups" eval="[(4, ref('group_training_coordinator')), (4, ref('hr.group_hr_user'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+        <record id="hr_course_effectiveness_evaluator_rule" model="ir.rule">
+            <field name="name">Eficacia: cada uno las que tiene que medir</field>
+            <field name="model_id" ref="model_hr_course_effectiveness"/>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+            <field name="domain_force">[('evaluator_id', '=', user.partner_id.id)]</field>
+        </record>
+        <record id="hr_course_effectiveness_sector_read_rule" model="ir.rule">
+            <field name="name">Eficacia: el responsable lee las de su gente</field>
+            <field name="model_id" ref="model_hr_course_effectiveness"/>
+            <field name="groups" eval="[(4, ref('hr_crucianelli.group_sector_manager'))]"/>
+            <field name="domain_force">['|',
+                ('schedule_id.attendant_ids.department_id', 'child_of', user.hr_sector_ids.ids),
+                ('schedule_id.attendant_ids.additional_department_ids', 'child_of', user.hr_sector_ids.ids)]</field>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="hr_course_effectiveness_sector_rule" model="ir.rule">
+            <field name="name">Eficacia: el responsable mide en el puesto y con indicadores</field>
+            <field name="model_id" ref="model_hr_course_effectiveness"/>
+            <field name="groups" eval="[(4, ref('hr_crucianelli.group_sector_manager'))]"/>
+            <field name="domain_force">[('kind', '!=', 'exam')] + ['|',
+                ('schedule_id.attendant_ids.department_id', 'child_of', user.hr_sector_ids.ids),
+                ('schedule_id.attendant_ids.additional_department_ids', 'child_of', user.hr_sector_ids.ids)]</field>
+        </record>
+        <!-- Quien dicta o mide un curso ve el curso y sus participantes -->
+        <record id="hr_course_schedule_evaluator_rule" model="ir.rule">
+            <field name="name">Ediciones de cursos: las que dicta o mide</field>
+            <field name="model_id" ref="hr_course.model_hr_course_schedule"/>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+            <field name="domain_force">['|',
+                ('instructor_ids', 'in', user.partner_id.ids),
+                ('effectiveness_ids.evaluator_id', 'in', user.partner_id.ids)]</field>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="hr_course_attendee_instructor_rule" model="ir.rule">
+            <field name="name">Participantes: los de los cursos que dicta</field>
+            <field name="model_id" ref="hr_course.model_hr_course_attendee"/>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+            <field name="domain_force">[('course_schedule_id.instructor_ids', 'in', user.partner_id.ids)]</field>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
     </data>
 </odoo>

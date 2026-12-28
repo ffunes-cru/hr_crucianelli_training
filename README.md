@@ -4,14 +4,14 @@ Fase 4 del reemplazo de la app de Gestión de Personas. Se apoya en el módulo d
 ([`hr_course`](https://github.com/OCA/hr/tree/19.0/hr_course), de OCA) y en `hr_crucianelli`, y agrega lo que
 pide el punto 7.2 de ISO 9001: definir la competencia, capacitar, evaluar la eficacia y guardar la evidencia.
 
-Se construye por pasos. **Hechos: pasos 1 a 3.**
+Se construye por pasos. **Hechos: pasos 1 a 4.**
 
 | Paso | Qué trae | Estado |
 |---|---|---|
 | 1 | Datos del curso, rol Coordinador de Capacitación, quién ve qué, Mi formación | Hecho |
 | 2 | Programa anual F09-20: fecha programada, realización y reprogramación con motivo, aprobación de Dirección | Hecho |
 | 3 | Participantes: convocatoria, asistencia, calificación, horas y evidencias | Hecho |
-| 4 | Eficacia: método, responsable, fecha límite y resultado | Pendiente |
+| 4 | Eficacia: método, quién mide, fecha prevista, resultado y cierre de RR. HH. | Hecho |
 | 5 | Cursos de autogestión con el aprendizaje de Odoo (eLearning) | Pendiente |
 | 6 | Matriz de aplicabilidad: qué curso aplica a qué sector | Pendiente |
 | 7 | Mi equipo, indicadores y exportación del F09-20 | Pendiente |
@@ -55,13 +55,31 @@ de los botones.
 - **Auditoría:** el botón *Cursos* del programa abre el F09-20 en lista y *Participantes* las personas. Las dos se
   exportan a Excel desde el engranaje; el usuario necesita el permiso de Odoo para exportar datos.
 
+## Eficacia
+
+En el curso se eligen los métodos: **examen**, **en el puesto**, **indicadores**, varios a la vez o ninguno (no
+aplica), y a los cuántos días se mide. Al completar una edición se arma una medición por método:
+
+| Método | Quién mide (se propone) |
+|---|---|
+| Examen | El instructor, si hay uno solo. El porcentaje sale de los participantes: aprobados sobre los que rindieron |
+| En el puesto, indicadores | El responsable del sector de quienes asistieron, si uno solo los abarca a todos |
+
+Si no hay uno solo que corresponda, queda vacío y lo eligen RR. HH. o el Coordinador en la solapa *Eficacia*, donde
+también se pueden sumar mediciones. A quien mide y tiene usuario le queda una actividad; el responsable las ve además en
+*Cursos › Eficacia por medir*. Por un instructor externo carga el resultado RR. HH.
+
+El resultado del curso es el de sus mediciones si coinciden, y *parcialmente eficaz* si no. Cuando están todas, **RR. HH.**
+aprieta **Cerrar eficacia**: queda quién cerró y cuándo, y nada cambia hasta que RR. HH. la reabra.
+
 ## Quién ve qué
 
 | Rol | Cursos | Ediciones y participantes |
 |---|---|---|
 | Usuario interno | Lee el catálogo | Sus propios cursos y resultados, en *Empleados › Cursos › Mi formación* |
-| Responsable de sector (`hr_crucianelli`) | Lee el catálogo | Lee los de la gente de sus sectores autorizados, principales o adicionales |
-| Empleados: Oficial (RR. HH.) | Lee | Lee todo |
+| Responsable de sector (`hr_crucianelli`) | Lee el catálogo | Lee los de la gente de sus sectores autorizados, principales o adicionales, y mide su eficacia |
+| Quien dicta o mide un curso | Lee el catálogo | Lee ese curso (el instructor, también sus participantes) y carga su medición |
+| Empleados: Oficial (RR. HH.) | Lee | Lee todo; carga mediciones y cierra la eficacia |
 | **Coordinador de Capacitación** (grupo nuevo) | Crea y edita | Crea, edita y lleva cada edición hasta completarla |
 | **Aprobación (Dirección)** (grupo nuevo) | Lee el catálogo | Lee todas las ediciones y las aprueba; no ve los resultados de cada persona |
 | Empleados: Administrador | Todo | Todo, menos aprobar |
